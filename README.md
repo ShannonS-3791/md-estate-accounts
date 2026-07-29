@@ -10,3 +10,6 @@ The Personal Representative is responsible for verifying that all of the amounts
 Finally, an example (google) spreadsheet is included to show how this program would work. Anyone using this script must create their own sheet so that the script can point to that one.
 
 Overall, anyone using these scripts should not expect to apply it immediately, but will need to make modifications so that that the programs reliably work with their bank account output (for the R script) and their estate's situation (for the R Markdown script). It is the author's hope that this will make the preparation of estate accounts easier, and also that because the script can be compiled iteratively, it is a good way to easily understand the status of the estate at any moment.
+
+
+**All programs are forthcoming as of Jul 2026, hopefully completed/uploaded within the following month.**
