@@ -35,7 +35,7 @@ Finally descriptions - while the bank will provide descriptions, I found these c
 
 Users may also break up one transaction into multiple lines by inserting a row. This may occur, for example, if one check included both the proceeds from a sale (or even the sale of multiple assets, which should be recorded on separate lines), as well as a commission taken out by the seller. Just make sure the sum total equals the original transaction amount.
 
-### Verify
+## Verify
 The verify sheet is included to help users ensure the file they are processing actually matches the amounts in the bank. Enter the bank balance (either end of month, or to date, depending on how the transactions were downloaded) manually each time new transactions are added. The R Markdown will check these against the totals
 
 
