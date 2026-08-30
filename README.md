@@ -15,6 +15,8 @@ Please note: the program is set to read directly from google sheets when users a
 ## Banking Transactions
 Much of the estate accounts should be draw from the banking transactions, as they occur both post-death in the decedent's bank accounts (before they are closed; if any automatic debits or credits are made) as well as the estate account.
 
+For the most part anything on the "Inventory" (assets) is left off of this sheet. However, when setting up the sheet initially, do include the 'Beginning Balance' of the decedent's bank accounts and cash (i.e. the balance on the date of death) so that once those accounts have been closed, their balance will show as 0.
+
 ### Import_Statements R Script
 To ensure that the transactions are recorded correctly, there is an R Script (separate from the main markdown file) that takes the csv (as downloaded from the respective bank) and re-orders and renames the columns to match the final output file.
 
