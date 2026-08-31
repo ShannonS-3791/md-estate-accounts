@@ -1,0 +1,5 @@
+Transaction ID,Posting Date,Transaction Type,Amount,Check Number,Reference Number,Description,Transaction Category,Type,Balance,Memo,Extended Description
+12345678,1/1/26,Credit,105349,,904461478,Branch Deposit,Deposit,Deposit,105349,from original bank,Branch # 12345 Deposit
+12345679,1/3/26,Debit,-100000,,904461477,Xfer To ****** 9101,Transfers,Withdrawal,5349,,Online Transfer
+12345680,1/3/26,Debit,-2000,,903825171,Xfer To ****** 5678,Transfers,Withdrawal,3349,,Xfer To ****** 5678
+12345681,1/10/26,Check,-620,101,904461476,Check (Cwth) # 101,Checks,Check,2729,insurance payment,Check (CWTH) # 110

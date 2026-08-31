@@ -1,0 +1,9 @@
+"date","schedule","account_name","rel_asset","merchant_name","description","catg","tax_entity","check_number","amount"
+2026-01-01,"","Bank Name: Checking - 1234","","","Branch Deposit - from original bank","","",,105349
+2026-01-03,"","Bank Name: Checking - 1234","","","Xfer To ****** 9101","","",,-1e+05
+2026-01-03,"","Bank Name: Checking - 1234","","","Xfer To ****** 5678","","",,-2000
+2026-01-03,"","Bank Name: Savings - 5678","","","Xfer From ****** 1234","","",,2000
+2026-01-03,"","Bank Name: Money Market - 9101","","","Xfer From ****** 1234","","",,1e+05
+2026-01-10,"","Bank Name: Checking - 1234","","","Check (Cwth) # 101 - insurance payment","","",101,-620
+2026-01-31,"","Bank Name: Savings - 5678","","","Interest Income","","",,1.07
+2026-01-31,"","Bank Name: Money Market - 9101","","","Interest Income","","",,23.49
