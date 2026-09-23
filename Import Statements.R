@@ -1,3 +1,5 @@
+# Transform Bank Data to proper format (columns, etc) for Estate Accounting Sheet
+
 ## Load Packages +++++++++++++++++++++++++++++++++++++++++++++++++++++
 packages <- c("tidyverse", "dplyr", "janitor", 
               "stringr", "lubridate", "fuzzyjoin",
@@ -31,7 +33,7 @@ combo_data <- purrr::map_df(file_paths,
   clean_names(case = c("snake")) %>%
   mutate(across(where(is.character), ~ coalesce(.x, ""))) %>%
   mutate(file_name = str_remove (file_name,"\\.csv")) %>% #Remove 'csv' from file_name
-  left_join(map_bk, by = "file_name") %>%
+  left_join(map_bk, by = "file_name") %>% #Map file_name to get the prefferred Account Name
   
   #Modify description and date columns
   mutate(description = ifelse(memo=="",description,str_c(description," - ",memo)),
@@ -50,4 +52,12 @@ combo_data <- purrr::map_df(file_paths,
 ## Write File ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 write.csv(combo_data,  file= "current_bk_trans.csv", na = "",row.names = FALSE)
 
+### Will you append directly to google? If so, make this "TRUE"
+wrt_gs <- FALSE
+url <- "https://docs.google.com/spreadsheets/d/1gslR2TJWc70jM12IKLtXO-RuGdXoXpNNT4n2PDF1HoA" # Change to your URL
+sheet_name <- "Banking Transactions"
+
+if (wrt_gs) {
+  sheet_append(ss = url, data = combo_data, sheet = sheet_name)
+}
 

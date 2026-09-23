@@ -1,0 +1,198 @@
+---
+title: "Accounts Processing"
+author: "Mary A Doe"
+date: "`r Sys.Date()`"
+output: 
+  pdf_document:
+    df_print: kable
+header-includes:
+   - \pagenumbering{gobble}
+   - \usepackage{hyperref}
+   ---
+
+# Setup
+Please note: when you are knitting to create report, select the dropdown button beside "Knit" and select "Knit with Parameters" to choose between Todd/Nancy.
+
+This setup section loads packages for R, sets different options for when we're knitting or not, and defines variables.
+
+```{r setup, include=FALSE}
+
+## Load Packages +++++++++++++++++++++++++++++++++++++++++++++++++++++
+packages <- c("knitr",
+              "tidyverse", "dplyr", "janitor", 
+              "stringr", "lubridate", "data.table",
+              "googlesheets4", "gt",
+              "scales","kableExtra")
+
+###### Install Packages (if necessary)
+for (pkg in packages) {
+ # Install packages, if necessary
+  if (!require(pkg, character.only = TRUE)) {
+    install.packages(pkg)
+  }
+
+###### Load Packages to Library
+  library(pkg, character.only = TRUE)
+} 
+
+## Set Knitting/Other Options ++++++++++++++++++++++++++++++++++++++++
+knitr::opts_chunk$set(echo = FALSE, warning = FALSE)
+options(dplyr.summarise.inform = FALSE)
+options(scipen = 999) # Turn off Scientific notation
+
+### Set instructions based on being in Knit mode or not ++++++++++++++
+
+if (isTRUE(getOption('knitr.in.progress'))) {
+  # Don't read from google sheets or write to csv
+    readNow <- FALSE
+    writeNow <- FALSE
+} else {
+  # We will go through and read from google sheets and write to csv.
+    readNow <- TRUE
+    writeNow <- TRUE
+}
+
+
+## Get google sheet URL and set estate variables ++++++++++++++++++++++
+
+### Data URL
+url <- "https://docs.google.com/spreadsheets/d/1gslR2TJWc70jM12IKLtXO-RuGdXoXpNNT4n2PDF1HoA"
+
+### Estate Variables
+name <- "Jane A Doe"
+dod <- "January 1, 2026" #Date of Death
+estate_number <- "12345" #From the Probate Court
+bk <- "BoA" #Bank of Decedent
+
+#Dates
+dod_num <- format(as.Date(dod, format = "%B %d, %Y"), format = "%m/%d/%Y")
+today   <- format(today(), format = "%m/%d/%Y")
+
+# Other Estate information
+cty <- "Baltimore City" #County in which Decedent lived / probate was established
+row <- str_c("Register of Wills, ", cty)
+pr <- "Mary A Doe" #Name of Personal Representative
+```
+
+## Read Data
+
+Read data from \href{`r url`}{google sheet}.
+
+  * Banking Transactions
+  * Inventory
+  * Disposal_Assets
+  * Reference sheets, including: verify, dv, heir_legatee, and probate_fee
+    - the dv page is used to map the full schedule name to the "sch" number, as well as provide a list of all of the inventory schedule categories.
+    - verify is a place to enter the month-end balance of bank accounts, and the program will alert you if the bank transaction data sheet does not meet this balance.
+    - heir_legatee is a place to enter information about inheritors, such as the percentage/amount they will be receiving, whether they are subject to inheritance tax, etc. It also provides a place to include information about the will (or intestate) source of their status and their relationship, etc.
+    - the probate_fee is a table from Maryland used to determine the fee paid to the register of wills based on the size of the gross estate.
+
+When we are running this script as R chunks, this is set to read from Google sheets, and then write each page / dataframe as a csv. When knitting, the program will read from said csvs. While this avoids making google mad if you knit multiple times in a row, and can avoid issues of authentication, it does mean users will need to take care, ensuring they have 'written' recently and that the data is pulled in with the correct format (e.g. not a character when it should be a date, for example.)
+
+```{r read_data}
+if (readNow) {
+  
+ # Read Sheets from Google +++++++++++++++++++++++++++++++++++++++++++++
+  ## Mapping and Helper Files for standardization and calculation
+  dv <- googlesheets4::read_sheet(url, "dv") %>%
+    clean_names(case = c("snake")) 
+  
+  map_sch <- dv %>%
+    select(schedule, sch) %>%
+    filter(!is.na(schedule))
+  
+  inv_list <- dv %>%
+    select(inventory_schedule)%>%
+    filter(!is.na(inventory_schedule))
+  
+  probate_fees  <- googlesheets4::read_sheet(url, "probate_fee")  %>% 
+    clean_names(case = c("snake")) 
+  
+  heir_legatee  <- googlesheets4::read_sheet(url, "heir_legatee") %>% clean_names(case = c("snake"))
+    mutate(portion = ifelse(is.na(portion),0,portion))
+  
+  bk_verify <- googlesheets4::read_sheet(url, "verify") %>%
+    clean_names(case = c("snake"))
+  
+  ## Raw Data - Banking, Inventory, Disposal
+  data_full <- googlesheets4::read_sheet(url, "Banking Transactions") %>%
+    clean_names(case = c("snake")) %>%
+    left_join(map_sch, by = "schedule") %>%
+    mutate(transaction_date = format(transaction_date, format = "%m/%d/%Y"))
+  
+  inv <- googlesheets4::read_sheet(url, "Inventory") %>%
+    clean_names(case = c("snake")) %>%
+    mutate(chk = 1) %>% #Is a line originally in the inventory sheet
+    full_join(inv_list, by = "inventory_schedule") %>%
+    # With Full Join, we include categories that may not be applicable to this estate
+    ## Therefore, we indicate "None" for the assets in this category, with a value of 0
+    mutate( 
+      asset_group = if_else(is.na(chk), "None", asset_group),
+      account_or_asset = if_else(is.na(chk), "None", account_or_asset),
+      inventory_amount = if_else(is.na(chk), 0, inventory_amount)
+    ) %>%
+    select(-chk) %>%
+    arrange(inventory_schedule)
+
+  disposal <- googlesheets4::read_sheet(url, "Disposal_Assets") %>%
+    clean_names(case = c("snake")) %>%
+    mutate(date_sold_transferred = format(date_sold_transferred, format = "%m/%d/%Y"))  
+  
+  
+  
+ # Write Sheets to CSV +++++++++++++++++++++++++++++++++++++++++++++++++
+  write.csv(data_full,    "bank_accounts.csv",   na = "", row.names = FALSE)
+  write.csv(inv,          "inventory.csv",       na = "", row.names = FALSE)
+  write.csv(disposal,     "asset_disposal.csv",  na = "", row.names = FALSE)
+  
+  write.csv(map_sch,       "map_sch.csv",      na = "", row.names = FALSE)
+  write.csv(inv_list,      "inv_list.csv",     na = "", row.names = FALSE)
+  write.csv(probate_fees,  "probate_fee.csv",  na = "", row.names = FALSE)
+  write.csv(heir_legatee,  "heir_legatee.csv", na = "", row.names = FALSE)
+  write.csv(bk_verify,     "bk_verify.csv",    na = "", row.names = FALSE)
+  
+} else {
+  
+ # Read data from CSV files ++++++++++++++++++++++++++++++++++++++++++++
+  data_full <- read.csv("bank_accounts.csv") %>% 
+    mutate(sch = as.character(sch)) # Reads in as numeric
+  inv          <- read.csv("inventory.csv")
+  disposal     <- read.csv("asset_disposal.csv")
+  
+  map_sch       <- read.csv("map_sch.csv") %>% 
+    mutate(sch = as.character(sch)) # Reads in as numeric
+  inv_list      <- read.csv("inv_list.csv")
+  probate_fees  <- read.csv("probate_fee.csv")
+  heir_legatee <- read.csv("heir_legatee.csv")
+  bk_verify    <- read.csv("bk_verify.csv")
+}
+
+```
+
+
+### Filter Data
+There is some overlap between the bank accounts, inventory, and disposal sheets:
+  1) The 'starting balance' for the Decedent's bank accounts are listed on the main bank account page (in addition to being in the inventory) so we have an accurate running balance.
+  2) The deposit of funds related to the sale of an asset appears in the bank account sheet. While this is accurate for accounting purposes, counting both the asset from the inventory/disposal page, as well as the payment for the item will essentially 'double-count' the item's value.
+
+Also note that "Bank transfers" which are the transfers of either cash or the Decedent's bank accounts to the Estate bank account, or transfers between the Estate bank accounts (e.g. checking and savings), plus occasional transactions that are immediately cancelled out. These would technically all zero-out, so it's fine to leave them in. For simplicity, we've removed them from the data that will appear in the various schedules (though they'd likely be filtered out anyway), but they are necessary for any accurate tables related to bank account balances.
+```{r filter_bk_data}
+
+# DATA01 - Drop transfer/payment transactions +++++++++++++++++++++++++
+data01 <- data_full %>%
+    filter(sch != "1" & 
+           sch != "0bk" &
+           sch != "0sale" &
+           sch != "0transfer")
+
+# Get the maximum check number; then determine the next sequential check; this is how the Register of Wills and Personal Representative will be paid.
+check_max <- data_full %>%
+  select(check_number) %>%
+  summarise(mx = max(check_number, na.rm = TRUE)) %>%
+  pull(mx)
+
+check_row_num <- check_max + 1
+check_row <- str_c(check_row_num,", paid herewith")
+check_pr  <- check_row_num + 1
+
+```
