@@ -1,0 +1,13 @@
+"inventory_schedule","account_or_asset","date_sold_transferred","buyer_recipient","type_of_disposal","sale_transfer_amount","distribution_notes"
+"F - Bank accounts, savings and loan accounts, cash","Decedent Checking","06/01/2026","DecBankName",,,
+"F - Bank accounts, savings and loan accounts, cash","Decedent Savings","06/01/2026","DecBankName",,,
+"A - Real","House","10/03/2026",,,,
+"D - Corporate Stocks","Regular Investment Accounts","07/14/2026",,,,
+"D - Corporate Stocks","Traditional IRA","07/14/2026",,,,
+"D - Corporate Stocks","Roth IRA","07/14/2026",,,,
+"D - Corporate Stocks","XXYYZZ Company Stock","06/20/2026",,,,
+"C - Tangible Personal","Car - 2020 Toyota Corolla","07/28/2026",,,,
+"C - Tangible Personal","Furniture",,,,,
+"C - Tangible Personal","Household Items",,,,,
+"C - Tangible Personal","Furniture and Household Items - Poor Condition",,,,,
+"C - Tangible Personal","Jewelry",,,,,

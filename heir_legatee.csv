@@ -1,0 +1,5 @@
+"name","portion","behest_amount","inheritance_type","will_item","relationship","tax"
+"Mary C. Doe",0.5,,"Heir","per Item VI of Will","Daughter, not subject to inheritance tax",0
+"Jack M. Doe",0.5,,"Heir","per Item VI of Will","Grandson, not subject to inheritance tax",0
+"Sarah T. Brown",0,5000,"Legatee","per Item V of Will","Neice, subject to inheritance tax",0.1
+"Salvation Army",0,,"Donation","Distribution via charitable donation of zero/low-value residual property to limit estate waste and removal costs","Tax exempt under IRS Code 501(c)(3)",0

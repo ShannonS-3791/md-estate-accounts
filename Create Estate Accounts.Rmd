@@ -3,17 +3,24 @@ title: "Accounts Processing"
 author: "Mary A Doe"
 date: "`r Sys.Date()`"
 output: 
-  pdf_document:
+  pdf_document: 
     df_print: kable
+    keep_tex: true
 header-includes:
    - \pagenumbering{gobble}
    - \usepackage{hyperref}
+   - \usepackage{fancyhdr}
+   - \pagestyle{fancy}
+   - \fancyhf{}
+   - \fancyfoot[L]{\myFooterVar}
+   - \usepackage{xcolor}
    ---
 
 # Setup
-Please note: when you are knitting to create report, select the dropdown button beside "Knit" and select "Knit with Parameters" to choose between Todd/Nancy.
 
 This setup section loads packages for R, sets different options for when we're knitting or not, and defines variables.
+
+Crucially, it has some estate information that will be used for the report, e.g. 
 
 ```{r setup, include=FALSE}
 
@@ -22,7 +29,7 @@ packages <- c("knitr",
               "tidyverse", "dplyr", "janitor", 
               "stringr", "lubridate", "data.table",
               "googlesheets4", "gt",
-              "scales","kableExtra")
+              "scales","kableExtra", "openxlsx")
 
 ###### Install Packages (if necessary)
 for (pkg in packages) {
@@ -58,20 +65,11 @@ if (isTRUE(getOption('knitr.in.progress'))) {
 ### Data URL
 url <- "https://docs.google.com/spreadsheets/d/1gslR2TJWc70jM12IKLtXO-RuGdXoXpNNT4n2PDF1HoA"
 
-### Estate Variables
-name <- "Jane A Doe"
-dod <- "January 1, 2026" #Date of Death
-estate_number <- "12345" #From the Probate Court
-bk <- "BoA" #Bank of Decedent
 
-#Dates
-dod_num <- format(as.Date(dod, format = "%B %d, %Y"), format = "%m/%d/%Y")
-today   <- format(today(), format = "%m/%d/%Y")
 
-# Other Estate information
-cty <- "Baltimore City" #County in which Decedent lived / probate was established
-row <- str_c("Register of Wills, ", cty)
-pr <- "Mary A Doe" #Name of Personal Representative
+# Colors for Checks +++++++++++++++++++++++++++++++++++++++++++++++++++
+clr_no <- "BA0C2F"
+clr_yes <- "0067B9"
 ```
 
 ## Read Data
@@ -90,6 +88,12 @@ Read data from \href{`r url`}{google sheet}.
 When we are running this script as R chunks, this is set to read from Google sheets, and then write each page / dataframe as a csv. When knitting, the program will read from said csvs. While this avoids making google mad if you knit multiple times in a row, and can avoid issues of authentication, it does mean users will need to take care, ensuring they have 'written' recently and that the data is pulled in with the correct format (e.g. not a character when it should be a date, for example.)
 
 ```{r read_data}
+# First a list of all dataframes that we will ultimately write (if not knitting) or read (if knitting) to / from a csv
+  final_df_list <- c("data_full","inv","disposal","map_sch","inv_list",
+                     "probate_fees","heir_legatee","bk_verify",
+                     "desc","estate_info")
+
+# Now Read (from GS or csv) and write
 if (readNow) {
   
  # Read Sheets from Google +++++++++++++++++++++++++++++++++++++++++++++
@@ -102,23 +106,32 @@ if (readNow) {
     filter(!is.na(schedule))
   
   inv_list <- dv %>%
-    select(inventory_schedule)%>%
+    select(inventory_schedule) %>%
     filter(!is.na(inventory_schedule))
+  
+  desc <- dv %>%
+    select(sub_type,desc_sub_type) %>%
+    filter(!is.na(desc_sub_type))
+    
+  estate_info <- googlesheets4::read_sheet(url, "Estate Info", col_types = "c") %>%
+    clean_names(case = c("snake")) %>%
+    select(-notes_description)
   
   probate_fees  <- googlesheets4::read_sheet(url, "probate_fee")  %>% 
     clean_names(case = c("snake")) 
   
-  heir_legatee  <- googlesheets4::read_sheet(url, "heir_legatee") %>% clean_names(case = c("snake"))
+  heir_legatee  <- googlesheets4::read_sheet(url, "heir_legatee") %>% clean_names(case = c("snake")) %>%
     mutate(portion = ifelse(is.na(portion),0,portion))
   
   bk_verify <- googlesheets4::read_sheet(url, "verify") %>%
     clean_names(case = c("snake"))
   
   ## Raw Data - Banking, Inventory, Disposal
-  data_full <- googlesheets4::read_sheet(url, "Banking Transactions") %>%
+  data_full <- googlesheets4::read_sheet(url, "Bank Transactions") %>%
     clean_names(case = c("snake")) %>%
     left_join(map_sch, by = "schedule") %>%
-    mutate(transaction_date = format(transaction_date, format = "%m/%d/%Y"))
+    mutate(transaction_date = format(transaction_date, format = "%m/%d/%Y")) %>%
+    mutate(check_number = as.character(check_number))
   
   inv <- googlesheets4::read_sheet(url, "Inventory") %>%
     clean_names(case = c("snake")) %>%
@@ -127,7 +140,6 @@ if (readNow) {
     # With Full Join, we include categories that may not be applicable to this estate
     ## Therefore, we indicate "None" for the assets in this category, with a value of 0
     mutate( 
-      asset_group = if_else(is.na(chk), "None", asset_group),
       account_or_asset = if_else(is.na(chk), "None", account_or_asset),
       inventory_amount = if_else(is.na(chk), 0, inventory_amount)
     ) %>%
@@ -141,33 +153,25 @@ if (readNow) {
   
   
  # Write Sheets to CSV +++++++++++++++++++++++++++++++++++++++++++++++++
-  write.csv(data_full,    "bank_accounts.csv",   na = "", row.names = FALSE)
-  write.csv(inv,          "inventory.csv",       na = "", row.names = FALSE)
-  write.csv(disposal,     "asset_disposal.csv",  na = "", row.names = FALSE)
-  
-  write.csv(map_sch,       "map_sch.csv",      na = "", row.names = FALSE)
-  write.csv(inv_list,      "inv_list.csv",     na = "", row.names = FALSE)
-  write.csv(probate_fees,  "probate_fee.csv",  na = "", row.names = FALSE)
-  write.csv(heir_legatee,  "heir_legatee.csv", na = "", row.names = FALSE)
-  write.csv(bk_verify,     "bk_verify.csv",    na = "", row.names = FALSE)
+  for (d_f in final_df_list) {
+    write.csv(get(d_f), str_c(d_f,".csv"), na = "", row.names = FALSE)
+  }
   
 } else {
   
  # Read data from CSV files ++++++++++++++++++++++++++++++++++++++++++++
-  data_full <- read.csv("bank_accounts.csv") %>% 
-    mutate(sch = as.character(sch)) # Reads in as numeric
-  inv          <- read.csv("inventory.csv")
-  disposal     <- read.csv("asset_disposal.csv")
+  for (d_f in final_df_list) {
+    d_f_new <- read.csv(str_c(d_f,".csv"))
+    assign(d_f, d_f_new)
+  }
   
-  map_sch       <- read.csv("map_sch.csv") %>% 
-    mutate(sch = as.character(sch)) # Reads in as numeric
-  inv_list      <- read.csv("inv_list.csv")
-  probate_fees  <- read.csv("probate_fee.csv")
-  heir_legatee <- read.csv("heir_legatee.csv")
-  bk_verify    <- read.csv("bk_verify.csv")
+  data_full <- data_full %>% mutate(sch = as.character(sch)) # Reads in as numeric
+  map_sch   <- map_sch   %>% mutate(sch = as.character(sch)) # Reads in as numeric
+ 
 }
 
 ```
+
 
 
 ### Filter Data

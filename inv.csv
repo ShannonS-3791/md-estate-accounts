@@ -1,0 +1,35 @@
+"inventory_schedule","account_or_asset","gl_tax_status","inventory_amount","inventory_notes"
+"A - Real","House","Taxable",500000,"Based on house appraisal for date of death"
+"B - Leasehold","None",,0,
+"C - Tangible Personal","Car - 2020 Toyota Corolla","Taxable",12000,"Car in Fair condition. Per KBB
+
+57,294 miles"
+"C - Tangible Personal","Furniture","Taxable",500,"Quality / undamaged furniture included:
+- brass bed frame
+- 2 hard wood bedroom sets
+- kitchen table
+- stand-assist recliner
+- ...................
+
+Value based on Salvation Army Donation guide"
+"C - Tangible Personal","Household Items","Taxable",300,"Household items included:
+- pyrex bowls and cookware
+- china dining set
+- wall art (~10)
+- figurines and trinkets (~30)
+- ...................
+
+Value based on Salvation Army Donation guide"
+"C - Tangible Personal","Furniture and Household Items - Poor Condition","Taxable",0,"Some furniture in the home was 20+ years old, and were either in bad shape or categorically items that are not accepted as donations and unsellable, including: ............."
+"C - Tangible Personal","Jewelry","Taxable",1500,"Collection of jewelry is mostly costume jewelry (i.e. not real gold / diamonds / etc); and most purchased some time ago (10+ or 20+ years). There is 100 pieces at $1 each.
+
+Remaining fine jewelry is gold & silver rings with various gemstones (topaz, emerald, synthetic jewels, etc). Took all to ABC Jewelers in CITY for spot appraisal. Collection valued at $1,400 for all (15) peices, based on the amount the jeweler would offer to buy rings for metal & gems or resale."
+"D - Corporate Stocks","401k","Pre-Tax",150000,"Multiple funds; see attached detailed asset list"
+"D - Corporate Stocks","Regular Investment Accounts","Taxable",50000,"Multiple funds; see attached detailed asset list"
+"D - Corporate Stocks","Traditional IRA","Pre-Tax",125000,"Multiple funds; see attached detailed asset list"
+"D - Corporate Stocks","Roth IRA","Post-Tax",70000,"Multiple funds; see attached detailed asset list"
+"D - Corporate Stocks","XXYYZZ Company Stock","Taxable",2000,"20 shares at $100 on date of death"
+"E - Bonds, notes, mortgages, debts due to the decedent","None",,0,
+"F - Bank accounts, savings and loan accounts, cash","Decedent Checking","Taxable",10000,"Balance on date of death"
+"F - Bank accounts, savings and loan accounts, cash","Decedent Savings","Taxable",100000,"Balance on date of death"
+"G - All other interests","None",,0,
